@@ -87,7 +87,7 @@ sequenceDiagram
 
 Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 
-- [ ] **T1 — Dépendances** : Claude propose les versions exactes (vérifiées au moment de la tâche) de `utoipa`, `utoipa-axum` (compatible axum 0.8), `orval` (dev) et `zod` ; **le développeur les ajoute et les épingle**. Aucun code.
+- [x] **T1 — Dépendances** : Claude propose les versions exactes (vérifiées au moment de la tâche) de `utoipa`, `utoipa-axum` (compatible axum 0.8), `orval` (dev) et `zod` ; **le développeur les ajoute et les épingle**. Aucun code.
   → vérif : `cargo build` (Docker), `npm run build`.
   → à regarder : `Cargo.toml`, `frontend/package.json`, les versions épinglées.
 - [ ] **T2 — Socle back** : `api.rs` (`ApiDoc` avec `ErrorBody` et le schéma `session`, `build()`), `api/access.rs` (`Access`, `try_from`), `api/router.rs` (`ApiRouter`), module `health/` annoté `security(())`. `main.rs` appelle `api::build()` ; les modules non migrés sont fusionnés tels quels. Tests unitaires Rust :
