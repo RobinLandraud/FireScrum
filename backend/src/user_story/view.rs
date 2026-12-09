@@ -1,13 +1,15 @@
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::State,
     http::StatusCode,
 };
 use sea_orm::{DatabaseConnection, TransactionTrait};
 
 use super::controller::{self, FeatureUpdate, NewUserStory, UserStoryOut, UserStoryUpdate};
 use super::model;
+use crate::api::IdPath;
 use crate::error::AppError;
+use crate::extract::{AppJson, AppPath};
 use crate::project::model::PROJECT_ID;
 use crate::task;
 
@@ -20,7 +22,7 @@ pub async fn list(State(db): State<DatabaseConnection>) -> Result<Json<Vec<UserS
 /// Creates the US and its tasks in a single transaction. 404 if `feature_id` matches no feature.
 pub async fn create(
     State(db): State<DatabaseConnection>,
-    Json(body): Json<NewUserStory>,
+    AppJson(body): AppJson<NewUserStory>,
 ) -> Result<(StatusCode, Json<UserStoryOut>), AppError> {
     body.validate()?;
     let s = &body.story;
@@ -38,8 +40,8 @@ pub async fn create(
 /// 404 if the US or the feature does not exist, 409 if the US is finished.
 pub async fn update(
     State(db): State<DatabaseConnection>,
-    Path(id): Path<i64>,
-    Json(body): Json<UserStoryUpdate>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<UserStoryUpdate>,
 ) -> Result<StatusCode, AppError> {
     body.validate()?;
     controller::ensure_editable(&db, id).await?;
@@ -47,7 +49,7 @@ pub async fn update(
     Ok(StatusCode::NO_CONTENT)
 }
 
-pub async fn validate(State(db): State<DatabaseConnection>, Path(id): Path<i64>) -> Result<StatusCode, AppError> {
+pub async fn validate(State(db): State<DatabaseConnection>, AppPath(IdPath { id }): AppPath<IdPath<i64>>) -> Result<StatusCode, AppError> {
     model::validate(&db, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -55,8 +57,8 @@ pub async fn validate(State(db): State<DatabaseConnection>, Path(id): Path<i64>)
 /// 404 if the US or the feature does not exist, 409 if the US is finished.
 pub async fn set_feature(
     State(db): State<DatabaseConnection>,
-    Path(id): Path<i64>,
-    Json(body): Json<FeatureUpdate>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<FeatureUpdate>,
 ) -> Result<StatusCode, AppError> {
     controller::ensure_editable(&db, id).await?;
     model::set_feature(&db, id, body.feature_id).await?;

@@ -39,7 +39,7 @@
         "-e",
         "GITHUB_APP_ID=5806029",
         "-e",
-        "GITHUB_APP_INSTALLATION_ID=183069912",
+        "GITHUB_APP_INSTALLATION_ID=188406270",
         "-e",
         "GITHUB_APP_PRIVATE_KEY_PATH=/key.pem",
         "-e",

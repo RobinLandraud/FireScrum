@@ -1,13 +1,15 @@
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::State,
     http::StatusCode,
 };
 use sea_orm::{DatabaseConnection, DbErr, TransactionTrait};
 
 use super::controller::{self, CloseSprint, NewSprint, SprintDetailOut, SprintOut};
 use super::model;
+use crate::api::IdPath;
 use crate::error::AppError;
+use crate::extract::{AppJson, AppPath};
 use crate::project::model::PROJECT_ID;
 use crate::user_story;
 
@@ -21,14 +23,14 @@ pub async fn current(State(db): State<DatabaseConnection>) -> Result<Json<Sprint
     Ok(Json(controller::detail(&db, sprint.id).await?))
 }
 
-pub async fn get(State(db): State<DatabaseConnection>, Path(id): Path<i64>) -> Result<Json<SprintDetailOut>, AppError> {
+pub async fn get(State(db): State<DatabaseConnection>, AppPath(IdPath { id }): AppPath<IdPath<i64>>) -> Result<Json<SprintDetailOut>, AppError> {
     Ok(Json(controller::detail(&db, id).await?))
 }
 
 /// Launches a sprint with the chosen USs (carried-over USs are only pre-checked by the front).
 pub async fn launch(
     State(db): State<DatabaseConnection>,
-    Json(mut body): Json<NewSprint>,
+    AppJson(mut body): AppJson<NewSprint>,
 ) -> Result<(StatusCode, Json<SprintDetailOut>), AppError> {
     let txn = db.begin().await?;
     body.validate(&txn).await?;
@@ -42,8 +44,8 @@ pub async fn launch(
 /// then the snapshot of each US and its tasks is saved.
 pub async fn close(
     State(db): State<DatabaseConnection>,
-    Path(id): Path<i64>,
-    Json(body): Json<CloseSprint>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<CloseSprint>,
 ) -> Result<Json<SprintDetailOut>, AppError> {
     let txn = db.begin().await?;
     body.validate(&txn, id).await?;

@@ -1,13 +1,15 @@
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::State,
     http::StatusCode,
 };
 use sea_orm::{DatabaseConnection, TransactionTrait};
 
 use super::controller::{self, FeatureDetails, FeatureOut, NewFeature};
 use super::model;
+use crate::api::IdPath;
 use crate::error::AppError;
+use crate::extract::{AppJson, AppPath};
 use crate::project::model::PROJECT_ID;
 use crate::user_story;
 
@@ -21,7 +23,7 @@ pub async fn list(State(db): State<DatabaseConnection>) -> Result<Json<Vec<Featu
 /// 400 if one of these USs does not exist or already has a feature.
 pub async fn create(
     State(db): State<DatabaseConnection>,
-    Json(mut body): Json<NewFeature>,
+    AppJson(mut body): AppJson<NewFeature>,
 ) -> Result<(StatusCode, Json<FeatureOut>), AppError> {
     body.details.validate()?;
     body.user_story_ids.sort_unstable();
@@ -42,8 +44,8 @@ pub async fn create(
 /// 404 if the feature does not exist.
 pub async fn update(
     State(db): State<DatabaseConnection>,
-    Path(id): Path<i64>,
-    Json(body): Json<FeatureDetails>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<FeatureDetails>,
 ) -> Result<StatusCode, AppError> {
     body.validate()?;
     model::update(&db, id, body.title.trim(), &body.description).await?;

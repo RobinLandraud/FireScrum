@@ -1,19 +1,21 @@
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::State,
     http::StatusCode,
 };
 use sea_orm::{DatabaseConnection, TransactionTrait};
 
 use super::controller::{NewTask, StatusUpdate, TaskOut};
 use super::model::{self, TaskStatus};
+use crate::api::IdPath;
 use crate::error::AppError;
+use crate::extract::{AppJson, AppPath};
 use crate::{user_story, validation_point};
 
 pub async fn create(
     State(db): State<DatabaseConnection>,
-    Path(user_story_id): Path<i64>,
-    Json(body): Json<NewTask>,
+    AppPath(IdPath { id: user_story_id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<NewTask>,
 ) -> Result<(StatusCode, Json<TaskOut>), AppError> {
     body.validate()?;
     user_story::controller::ensure_editable(&db, user_story_id).await?;
@@ -35,8 +37,8 @@ pub async fn create(
 /// 404 if the task does not exist, 409 if a point is added to a done task or if its US is finished.
 pub async fn update(
     State(db): State<DatabaseConnection>,
-    Path(id): Path<i64>,
-    Json(body): Json<NewTask>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<NewTask>,
 ) -> Result<StatusCode, AppError> {
     body.validate()?;
     let txn = db.begin().await?;
@@ -63,7 +65,7 @@ pub async fn update(
 }
 
 /// 404 if the task does not exist, 409 if its US is finished.
-pub async fn delete(State(db): State<DatabaseConnection>, Path(id): Path<i64>) -> Result<StatusCode, AppError> {
+pub async fn delete(State(db): State<DatabaseConnection>, AppPath(IdPath { id }): AppPath<IdPath<i64>>) -> Result<StatusCode, AppError> {
     let task = model::get(&db, id).await?;
     user_story::controller::ensure_editable(&db, task.user_story_id).await?;
     model::delete(&db, id).await?;
@@ -72,8 +74,8 @@ pub async fn delete(State(db): State<DatabaseConnection>, Path(id): Path<i64>) -
 
 pub async fn update_status(
     State(db): State<DatabaseConnection>,
-    Path(id): Path<i64>,
-    Json(body): Json<StatusUpdate>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
+    AppJson(body): AppJson<StatusUpdate>,
 ) -> Result<StatusCode, AppError> {
     let task = model::get(&db, id).await?;
     user_story::controller::ensure_editable(&db, task.user_story_id).await?;
