@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
-use utoipa::IntoParams;
 
 use super::model::{self, SprintOutcome, SprintStatus};
 use crate::error::AppError;
@@ -138,12 +137,4 @@ impl CloseSprint {
             SprintOutcome::Returned
         }
     }
-}
-
-/// Path parameters of the routes of one sprint: the `{id}` of the URL.
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Path)]
-pub struct SprintPath {
-    /// Sprint id.
-    pub id: i64,
 }

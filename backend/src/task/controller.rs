@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use sea_orm::ConnectionTrait;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
-use utoipa::IntoParams;
 
 use super::model::{self, TaskStatus};
 use crate::error::AppError;
@@ -79,12 +78,4 @@ impl StatusUpdate {
         }
         Ok(())
     }
-}
-
-/// Path parameters of the routes of one task: the `{id}` of the URL.
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Path)]
-pub struct TaskPath {
-    /// Task id.
-    pub id: i64,
 }

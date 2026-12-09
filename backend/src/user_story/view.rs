@@ -5,8 +5,9 @@ use axum::{
 };
 use sea_orm::{DatabaseConnection, TransactionTrait};
 
-use super::controller::{self, FeatureUpdate, NewUserStory, UserStoryOut, UserStoryPath, UserStoryUpdate};
+use super::controller::{self, FeatureUpdate, NewUserStory, UserStoryOut, UserStoryUpdate};
 use super::model;
+use crate::api::IdPath;
 use crate::error::AppError;
 use crate::extract::{AppJson, AppPath};
 use crate::project::model::PROJECT_ID;
@@ -39,7 +40,7 @@ pub async fn create(
 /// 404 if the US or the feature does not exist, 409 if the US is finished.
 pub async fn update(
     State(db): State<DatabaseConnection>,
-    AppPath(UserStoryPath { id }): AppPath<UserStoryPath>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
     AppJson(body): AppJson<UserStoryUpdate>,
 ) -> Result<StatusCode, AppError> {
     body.validate()?;
@@ -48,7 +49,7 @@ pub async fn update(
     Ok(StatusCode::NO_CONTENT)
 }
 
-pub async fn validate(State(db): State<DatabaseConnection>, AppPath(UserStoryPath { id }): AppPath<UserStoryPath>) -> Result<StatusCode, AppError> {
+pub async fn validate(State(db): State<DatabaseConnection>, AppPath(IdPath { id }): AppPath<IdPath<i64>>) -> Result<StatusCode, AppError> {
     model::validate(&db, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -56,7 +57,7 @@ pub async fn validate(State(db): State<DatabaseConnection>, AppPath(UserStoryPat
 /// 404 if the US or the feature does not exist, 409 if the US is finished.
 pub async fn set_feature(
     State(db): State<DatabaseConnection>,
-    AppPath(UserStoryPath { id }): AppPath<UserStoryPath>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
     AppJson(body): AppJson<FeatureUpdate>,
 ) -> Result<StatusCode, AppError> {
     controller::ensure_editable(&db, id).await?;

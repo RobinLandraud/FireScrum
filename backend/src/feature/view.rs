@@ -5,8 +5,9 @@ use axum::{
 };
 use sea_orm::{DatabaseConnection, TransactionTrait};
 
-use super::controller::{self, FeatureDetails, FeatureOut, FeaturePath, NewFeature};
+use super::controller::{self, FeatureDetails, FeatureOut, NewFeature};
 use super::model;
+use crate::api::IdPath;
 use crate::error::AppError;
 use crate::extract::{AppJson, AppPath};
 use crate::project::model::PROJECT_ID;
@@ -43,7 +44,7 @@ pub async fn create(
 /// 404 if the feature does not exist.
 pub async fn update(
     State(db): State<DatabaseConnection>,
-    AppPath(FeaturePath { id }): AppPath<FeaturePath>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
     AppJson(body): AppJson<FeatureDetails>,
 ) -> Result<StatusCode, AppError> {
     body.validate()?;

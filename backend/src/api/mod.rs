@@ -1,8 +1,10 @@
 //! Assembles every route and the OpenAPI document that describes them (see docs/specs/014).
 
 mod access;
+mod params;
 mod router;
 
+pub use params::IdPath;
 pub use router::ApiRouter;
 
 use axum::Router;

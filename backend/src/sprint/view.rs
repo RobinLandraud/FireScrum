@@ -5,8 +5,9 @@ use axum::{
 };
 use sea_orm::{DatabaseConnection, DbErr, TransactionTrait};
 
-use super::controller::{self, CloseSprint, NewSprint, SprintDetailOut, SprintOut, SprintPath};
+use super::controller::{self, CloseSprint, NewSprint, SprintDetailOut, SprintOut};
 use super::model;
+use crate::api::IdPath;
 use crate::error::AppError;
 use crate::extract::{AppJson, AppPath};
 use crate::project::model::PROJECT_ID;
@@ -22,7 +23,7 @@ pub async fn current(State(db): State<DatabaseConnection>) -> Result<Json<Sprint
     Ok(Json(controller::detail(&db, sprint.id).await?))
 }
 
-pub async fn get(State(db): State<DatabaseConnection>, AppPath(SprintPath { id }): AppPath<SprintPath>) -> Result<Json<SprintDetailOut>, AppError> {
+pub async fn get(State(db): State<DatabaseConnection>, AppPath(IdPath { id }): AppPath<IdPath<i64>>) -> Result<Json<SprintDetailOut>, AppError> {
     Ok(Json(controller::detail(&db, id).await?))
 }
 
@@ -43,7 +44,7 @@ pub async fn launch(
 /// then the snapshot of each US and its tasks is saved.
 pub async fn close(
     State(db): State<DatabaseConnection>,
-    AppPath(SprintPath { id }): AppPath<SprintPath>,
+    AppPath(IdPath { id }): AppPath<IdPath<i64>>,
     AppJson(body): AppJson<CloseSprint>,
 ) -> Result<Json<SprintDetailOut>, AppError> {
     let txn = db.begin().await?;

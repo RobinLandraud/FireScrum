@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use sea_orm::DatabaseConnection;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
-use utoipa::IntoParams;
 
 use super::model;
 use crate::error::AppError;
@@ -74,12 +73,4 @@ pub struct NewFeature {
     pub details: FeatureDetails,
     #[serde(default)]
     pub user_story_ids: Vec<i64>,
-}
-
-/// Path parameters of the routes of one feature: the `{id}` of the URL.
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Path)]
-pub struct FeaturePath {
-    /// Feature id.
-    pub id: i64,
 }

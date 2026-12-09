@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
-use utoipa::IntoParams;
 
 use super::model;
 
@@ -22,12 +21,4 @@ impl From<model::Model> for ValidationPointOut {
 #[ts(export)]
 pub struct PointUpdate {
     pub checked: bool,
-}
-
-/// Path parameters of the routes of one validation point: the `{id}` of the URL.
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Path)]
-pub struct ValidationPointPath {
-    /// Validation point id.
-    pub id: i64,
 }
