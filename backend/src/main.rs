@@ -1,6 +1,7 @@
 mod api;
 mod config;
 mod error;
+mod extract;
 mod feature;
 mod health;
 mod migration;

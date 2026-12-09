@@ -46,7 +46,7 @@ Chaque route est donc déclarée **une seule fois, en Rust**. On en tire le rout
 - Une annotation sans `security(...)`, qui mélange plusieurs exigences (`security((), ("session" = []))`), avec un schéma inconnu ou avec une permission (avant #23) → **le backend refuse de démarrer** et nomme la route fautive.
 - Deux handlers d'accès différents regroupés dans un même `routes!` → le backend refuse de démarrer.
 - Toutes les routes passent par `ApiRouter` : il n'y a pas d'autre moyen d'en monter une.
-- Corps ou paramètre invalide → le code d'axum (400 pour un JSON mal formé ou un paramètre de chemin invalide, 415 sans `Content-Type: application/json`, 422 pour un champ manquant ou une valeur inconnue), avec `{ "error": "Requête invalide : <détail>" }`.
+- Corps ou paramètre invalide → le code d'axum (400 pour un JSON mal formé ou un paramètre de chemin invalide, 415 sans `Content-Type: application/json`, 422 pour un champ manquant ou une valeur inconnue), avec `{ "error": "Invalid request: <détail>" }`.
 - Les réponses JSON des lectures sont validées par zod côté front, en dev comme en prod. Les corps envoyés ne sont pas validés côté front : le back reste le seul juge.
 - L'API ne sert pas `/api/openapi.json`.
 
@@ -72,7 +72,7 @@ Scénarios de validation, chacun avec son ID du [cahier de recettes](../../cahie
 - [ ] **R110** — Annoter une route avec `security((), ("session" = []))` ou un schéma inconnu → le backend refuse de démarrer (test négatif).
 - [ ] **R112** — Renommer un champ d'un type de réponse Rust puis lancer `just contracts` → `openapi.json` change, et le build du front échoue là où le champ est utilisé.
 - [ ] **R113** — Le serveur renvoie une réponse non conforme à son schéma → toast « Réponse inattendue du serveur », détail dans la console (test négatif).
-- [ ] **R114** — Envoyer un JSON mal formé, un statut inconnu, aucun `Content-Type` ou un id non numérique → 400 / 422 / 415 / 400 avec `{ "error": "Requête invalide : … " }`.
+- [ ] **R114** — Envoyer un JSON mal formé, un statut inconnu, aucun `Content-Type` ou un id non numérique → 400 / 422 / 415 / 400 avec `{ "error": "Invalid request: …" }`.
 - [ ] **R115** — `ts-rs`, `scripts/gen-contracts.sh` et les `*.api.ts` ont disparu ; aucune URL `/api/…` n'est écrite à la main dans le front hors de `api/`.
 
 R111 (route montée hors du contrat) a été retirée : avec `ApiRouter` comme seul point de montage, il n'y a plus de table d'accès pour la refuser.

@@ -13,7 +13,8 @@ Patterns retenus :
 - **Facade** : `api::build() -> (Router, OpenApi)` (`backend/src/api.rs`) assemble les modules, les composants communs (`ErrorBody`, schéma de sécurité `session`) et découpe avec `split_for_parts()`. `main.rs` et le test d'export l'appellent tous les deux, donc le document exporté est celui des routes servies.
 - **Point de montage unique + décorateur par route** : `ApiRouter` enveloppe `OpenApiRouter`, et sa seule méthode est `.routes(routes!(handler))`, une ligne par handler. Il lit l'accès de l'annotation et attache **à la route** son middleware : rien pour `Public` ; pour `SignedIn`, rien dans #26 (#14 y branche `require_session`).
 - **Adapter** : `Access::try_from(&Paths)` traduit la `security` OpenAPI en `enum Access { Public, SignedIn }`. Une annotation absente, mélangée, avec un schéma inconnu ou une permission (avant #23) arrête le démarrage avec la méthode et l'URL. Deux handlers d'accès différents dans un même `routes!` aussi.
-- **Adapter** : les extracteurs `AppJson<T>` et `AppPath<T>` transforment les rejets d'axum en `AppError::Rejected(code, msg)`. Le code d'axum est conservé (400, 415 ou 422) et le corps devient `{ "error": "Requête invalide : …" }`.
+- **Adapter** : les extracteurs `AppJson<T>` et `AppPath<T>` transforment les rejets d'axum en `AppError::Rejected(code, msg)`. Le code d'axum est conservé (400, 415 ou 422) et le corps devient `{ "error": "Invalid request: …" }`.
+- **Structs de paramètres** (`IntoParams`) : les paramètres d'URL sont décrits par une struct par groupe de routes (`FeaturePath`, `SprintPath`, `TaskPath`, `UserStoryPath`, `ValidationPointPath`, dans le `controller.rs` du module), lue à la fois par le handler (`AppPath<SprintPath>`) et par l'annotation (`params(SprintPath)`) : nom, type et description écrits une seule fois.
 - **Observer** (front) : `toastOnError(resource)` pose un `effect` qui fait un toast quand `resource.error()` change. Une erreur zod affiche « Réponse inattendue du serveur », et le détail va dans la console.
 - **Export** : un test `export_openapi` écrit `contracts/openapi.json`, comme ts-rs avec `export_bindings`. `just contracts` lance `cargo test` dans Docker, puis Orval.
 - **Front généré** (Orval, `tags-split`, `schemas.type: 'zod'`, `retrievalClient: 'httpResource'`, `runtimeValidation`) dans `frontend/src/app/api/` : `<entité>/…resource.ts` (lectures), `<entité>/…service.ts` (écritures), `model/` (zod).
@@ -100,13 +101,13 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 
   → vérif : `cargo test` ; `just tests` (toutes les recettes existantes passent).
   → à regarder : `api.rs`, `api/router.rs`, l'annotation de `health/view.rs`, et le message d'arrêt (retirer `security(())` de health puis lancer le backend).
-- [ ] **T3 — Rejets au format `ErrorBody`** : `AppError::Rejected(StatusCode, String)`, `extract.rs` avec `AppJson` et `AppPath`, et remplacement de `Json(…)`/`Path(…)` **en entrée** dans tous les handlers. Tests API (R114) :
+- [x] **T3 — Rejets au format `ErrorBody`** : `AppError::Rejected(StatusCode, String)`, `extract.rs` avec `AppJson` et `AppPath`, et remplacement de `Json(…)`/`Path(…)` **en entrée** dans tous les handlers. Tests API (R114) :
   - JSON mal formé → 400 ;
   - statut de tâche inconnu → 422 ;
   - sans `Content-Type` → 415 ;
   - id non numérique → 400 ;
 
-  tous avec `{ "error": "Requête invalide : …" }`.
+  tous avec `{ "error": "Invalid request: …" }`.
   → vérif : `just tests --back`.
   → à regarder : `PATCH /api/tasks/1/status` avec `{"status":"blocked"}` dans Bruno.
 - [ ] **T4 — Génération** : test `export_openapi`, recette `just contracts` (`cargo test` dans Docker, puis `npx orval` dans `frontend/`) qui remplace `scripts/gen-contracts.sh`, `frontend/orval.config.ts`, exclusions Prettier/ESLint de `src/app/api/`. Points à vérifier sur le code produit pour health :

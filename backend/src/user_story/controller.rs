@@ -1,6 +1,7 @@
 use sea_orm::ConnectionTrait;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+use utoipa::IntoParams;
 
 use super::model;
 use crate::error::AppError;
@@ -150,6 +151,14 @@ pub async fn ensure_editable(db: &impl ConnectionTrait, id: i64) -> Result<(), A
         return Err(AppError::Conflict("cette US est terminée : elle ne se modifie plus".into()));
     }
     Ok(())
+}
+
+/// Path parameters of the routes of one user story: the `{id}` of the URL.
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Path)]
+pub struct UserStoryPath {
+    /// User story id.
+    pub id: i64,
 }
 
 #[cfg(test)]
