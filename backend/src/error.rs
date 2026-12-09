@@ -1,6 +1,13 @@
 use axum::{Json, http::StatusCode, response::IntoResponse};
 use sea_orm::{DbErr, SqlErr};
-use serde_json::json;
+use serde::Serialize;
+use utoipa::ToSchema;
+
+/// Body of every error response.
+#[derive(Serialize, ToSchema)]
+pub struct ErrorBody {
+    pub error: String,
+}
 
 pub enum AppError {
     NotFound,
@@ -36,6 +43,6 @@ impl IntoResponse for AppError {
                 (StatusCode::INTERNAL_SERVER_ERROR, "erreur interne".to_string())
             }
         };
-        (status, Json(json!({ "error": message }))).into_response()
+        (status, Json(ErrorBody { error: message })).into_response()
     }
 }

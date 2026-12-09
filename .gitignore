@@ -7,6 +7,8 @@ dist/
 # Local build caches (Angular CLI, Nx)
 .angular/
 .nx/
+# Local Rust build output (rust-analyzer, cargo outside Docker)
+backend/target/
 tests/report/
 tests/test-results/
 .config/
