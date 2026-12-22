@@ -130,6 +130,14 @@ Pas d'utilisateurs dans ce lot : toutes les actions sont possibles pour tout le 
 | R61 | Environnements | `just dev`, puis `just prod` | Dev : l'app répond sur `FRONTEND_PORT`, la base et le backend sur `127.0.0.1` (`DB_PORT`, `BACKEND_PORT`) ; prod : seule l'app est publiée |  | À tester |
 | R62 | Tests de l'API | `just tests --back` | Seuls les tests API tournent, sans navigateur, en quelques secondes |  | À tester |
 | R63 | Mode UI | `just tests --ui`, puis Ctrl+C | Le mode UI s'ouvre sur http://localhost:9324 avec les projets api et e2e ; Ctrl+C l'arrête, puis la stack de test |  | À tester |
+| R107 | Contrat API | Ouvrir `contracts/openapi.json` | Chaque route existante y figure avec sa méthode, son URL, ses paramètres, son corps, ses réponses, ses codes d'erreur et sa sécurité |  | À tester |
+| R108 | Client généré | `just tests` | Toutes les recettes existantes passent, les pages fonctionnent à travers le client généré |  | À tester |
+| R109 | Accès obligatoire | Retirer `security(...)` d'une annotation, puis lancer le backend | Le backend refuse de démarrer et nomme la route |  | À tester |
+| R110 | Accès invalide | Annoter une route avec `security((), ("session" = []))` ou un schéma inconnu, puis lancer le backend | Le backend refuse de démarrer |  | À tester |
+| R112 | Contrat à jour | Renommer un champ d'un type de réponse Rust, puis `just contracts` | `openapi.json` change, et le build du front échoue là où le champ est utilisé |  | À tester |
+| R113 | Réponse non conforme | Le serveur renvoie une réponse non conforme à son schéma | Toast « Réponse inattendue du serveur », détail dans la console |  | À tester |
+| R114 | Requête rejetée | Envoyer un JSON mal formé, un statut inconnu, aucun `Content-Type` ou un id non numérique | 400 / 422 / 415 / 400 avec `{ "error": "Invalid request: …" }` |  | À tester |
+| R115 | Fin de ts-rs | Chercher `ts-rs`, `gen-contracts.sh`, les `*.api.ts` et les URL `/api/…` dans le front hors de `api/` | Rien n'est trouvé |  | À tester |
 
 ---
 

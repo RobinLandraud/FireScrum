@@ -145,7 +145,7 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 
   → vérif : `just tests`.
   → à regarder : les deux nouveaux tests, et le rapport Playwright.
-- [ ] **T12 — Documentation** :
+- [x] **T12 — Documentation** :
   - `docs/api.md` : codes d'erreur (400, 415, 422 avec `ErrorBody`) et règles métier, routes renvoyées vers `contracts/openapi.json` ;
   - `docs/stack.md` : section « Contrats partagés » réécrite (annotation, `security`, `ApiRouter`, `just contracts`, code généré) ;
   - `docs/cahier-de-recettes.md` : R107–R110, R112–R115 ajoutées dans « Outillage » ;
