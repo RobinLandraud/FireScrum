@@ -139,7 +139,7 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 - [x] **T10 — Retrait de ts-rs** : dépendance `ts-rs`, `backend/.cargo/config.toml` (`TS_RS_*`), alias `@contracts/*` du `tsconfig.json`, `COPY contracts` du Dockerfile front, `.dockerignore` si besoin, `contracts/*.ts` restants. Vérification R115 : aucune chaîne `'/api/` dans `frontend/src/app` hors de `api/`.
   → vérif : `cargo test`, `just contracts` (rien ne change), lint + build, `just tests`.
   → à regarder : `contracts/` ne contient plus que `openapi.json`, et le résultat de la recherche R115.
-- [ ] **T11 — Tests des recettes restantes** :
+- [x] **T11 — Tests des recettes restantes** :
   - test e2e R113 : une lecture interceptée par Playwright renvoie un corps non conforme → toast « Réponse inattendue du serveur » ;
   - test API R107 : chaque route servie est décrite dans `openapi.json`, en parcourant le fichier et en appelant les routes.
 

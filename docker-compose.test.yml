@@ -30,6 +30,8 @@ services:
         condition: service_healthy
     volumes:
       - ./tests:/tests
+      # The API contract, read by the R107 test.
+      - ./contracts:/contracts:ro
       # Hides the local node_modules (IDE types): the image's own dependencies are used.
       - /tests/node_modules
     environment:

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Resource, effect } from '@angular/core';
+import { Resource, effect, untracked } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { ZodError } from 'zod';
 
@@ -21,6 +21,7 @@ export function toastApiError(err: unknown) {
 export function toastOnError(resource: Resource<unknown>) {
   effect(() => {
     const err = resource.error();
-    if (err) toastApiError(err);
+    // Untracked: the toaster reads and writes its own signals, which would rerun this effect in a loop.
+    if (err) untracked(() => toastApiError(err));
   });
 }
