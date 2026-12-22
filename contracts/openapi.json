@@ -43,6 +43,42 @@
           {}
         ]
       }
+    },
+    "/api/project": {
+      "get": {
+        "tags": [
+          "project"
+        ],
+        "summary": "The project (MVP: the single one, created by the initial migration).",
+        "operationId": "getProject",
+        "responses": {
+          "200": {
+            "description": "The project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -74,6 +110,23 @@
           "db": {
             "type": "boolean",
             "description": "Whether the database answers."
+          }
+        }
+      },
+      "ProjectOut": {
+        "type": "object",
+        "description": "The project, as shown in the sidebar.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
           }
         }
       }

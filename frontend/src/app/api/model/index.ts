@@ -7,3 +7,4 @@
 
 export * from './errorBody.zod';
 export * from './healthOut.zod';
+export * from './projectOut.zod';

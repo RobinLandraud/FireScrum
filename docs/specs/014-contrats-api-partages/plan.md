@@ -116,7 +116,7 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 
   → vérif : `just contracts` produit `contracts/openapi.json` et `frontend/src/app/api/health/` ; `npm run lint` + `npm run build`.
   → à regarder : `contracts/openapi.json` (health en `"security": [{}]`), l'arborescence de `src/app/api/`.
-- [ ] **T5 — Module project + `toastOnError`** :
+- [x] **T5 — Module project + `toastOnError`** :
   - back : annotation de `get`, `ToSchema` sur `ProjectOut` (TS retiré), monté par `ApiRouter` ;
   - front : `toastOnError` dans `services/error.ts` (cas zod + message API), et le cas zod ajouté à `toastApiError` ;
   - la sidebar utilise `getProjectResource()` ;

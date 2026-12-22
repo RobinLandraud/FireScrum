@@ -36,11 +36,13 @@ impl Modify for SessionScheme {
 
 /// Builds the routes and their OpenAPI document together, so they cannot differ.
 pub fn build() -> (Router<DatabaseConnection>, utoipa::openapi::OpenApi) {
-    let (router, doc) = ApiRouter::with_openapi(ApiDoc::openapi()).merge(health::routes()).split_for_parts();
+    let (router, doc) = ApiRouter::with_openapi(ApiDoc::openapi())
+        .merge(health::routes())
+        .merge(project::routes())
+        .split_for_parts();
 
     // Modules not migrated yet: plain axum routes, outside the contract until their task of plan 014.
     let router = router
-        .merge(project::routes())
         .merge(feature::routes())
         .merge(user_story::routes())
         .merge(task::routes())
@@ -56,6 +58,7 @@ mod tests {
     fn every_contract_route_is_documented() {
         let (_, doc) = super::build();
         assert!(doc.paths.paths.contains_key("/api/health"));
+        assert!(doc.paths.paths.contains_key("/api/project"));
     }
 
     /// Writes `contracts/openapi.json`, the source of the generated front client (run by `just contracts`,
