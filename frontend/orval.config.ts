@@ -9,7 +9,8 @@ export default defineConfig({
       // One folder per OpenAPI tag (the entity): reads as httpResource functions, writes as a service.
       mode: 'tags-split',
       target: 'src/app/api/api.ts',
-      schemas: { type: 'zod', path: 'src/app/api/model' },
+      // One folder per tag too; a schema used by several tags stays at the root of model/.
+      schemas: { type: 'zod', path: 'src/app/api/model', splitByTags: true },
       clean: true,
       override: {
         angular: { retrievalClient: 'httpResource', runtimeValidation: true },
