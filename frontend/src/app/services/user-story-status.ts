@@ -1,4 +1,4 @@
-import type { UserStoryStatus } from '@contracts/UserStoryStatus';
+import type { UserStoryStatus } from '../api/model';
 
 /** Label and colors of a US status badge. */
 export const USER_STORY_STATUS: Record<UserStoryStatus, { label: string; class: string }> = {

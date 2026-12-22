@@ -1,6 +1,5 @@
-# Front build context (repo root): only frontend/ and contracts/
+# Front build context (repo root): only frontend/
 *
 !frontend
-!contracts
 frontend/node_modules
 frontend/dist

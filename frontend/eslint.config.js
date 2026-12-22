@@ -6,6 +6,8 @@ const angular = require('angular-eslint');
 const prettier = require('eslint-config-prettier');
 
 module.exports = defineConfig([
+  // Generated from contracts/openapi.json by Orval (just contracts): never edited by hand.
+  { ignores: ['src/app/api/'] },
   {
     files: ['**/*.ts'],
     extends: [eslint.configs.recommended, tseslint.configs.recommended, tseslint.configs.stylistic, angular.configs.tsRecommended],

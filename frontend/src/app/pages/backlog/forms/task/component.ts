@@ -1,9 +1,9 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
-import type { NewTask } from '@contracts/NewTask';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import type { NewTask } from '../../../../api/model';
 
 /** Validation points are entered one per line. */
 const EMPTY = { title: '', description: '', points: '' };
@@ -21,12 +21,13 @@ const EMPTY = { title: '', description: '', points: '' };
 })
 export class TaskForm {
   readonly task = input<NewTask | null>(null);
-  readonly submitted = output<NewTask>();
+  /** Every field filled, even those the API defaults. */
+  readonly submitted = output<Required<NewTask>>();
   readonly cancelled = output();
 
   private model = linkedSignal(() => {
     const t = this.task();
-    return t ? { title: t.title, description: t.description, points: t.validation_points.join('\n') } : EMPTY;
+    return t ? { title: t.title, description: t.description ?? '', points: (t.validation_points ?? []).join('\n') } : EMPTY;
   });
   protected form = form(this.model, (f) => required(f.title));
 

@@ -8,7 +8,6 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "paths": {
-      "@contracts/*": ["../contracts/*"],
       "@spartan-ng/helm/button": ["./libs/ui/button/index.ts"],
       "@spartan-ng/helm/utils": ["./libs/ui/utils/index.ts"],
       "@spartan-ng/helm/input": ["./libs/ui/input/index.ts"],

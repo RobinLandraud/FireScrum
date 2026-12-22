@@ -1,11 +1,10 @@
 use sea_orm::entity::prelude::*;
 use sea_orm::{QueryOrder, Set};
 use serde::Serialize;
-use ts_rs::TS;
+use utoipa::ToSchema;
 
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, TS)]
-#[ts(export)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, ToSchema)]
 #[sea_orm(rs_type = "String", db_type = "Text")]
 #[serde(rename_all = "snake_case")]
 pub enum SprintStatus {
@@ -16,8 +15,7 @@ pub enum SprintStatus {
 }
 
 /// Outcome of a US when the sprint is closed.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, TS)]
-#[ts(export)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, ToSchema)]
 #[sea_orm(rs_type = "String", db_type = "Text")]
 #[serde(rename_all = "snake_case")]
 pub enum SprintOutcome {

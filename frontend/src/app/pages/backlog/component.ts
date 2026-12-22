@@ -1,14 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import type { UserStoryOut } from '@contracts/UserStoryOut';
+import { Component, computed, signal } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { AppProgress } from '../../components/progress/component';
-import { FeatureApi } from '../../services/feature.api';
+import { listFeaturesResource } from '../../api/feature/feature.service';
+import type { UserStoryOut } from '../../api/model';
+import { listUserStoriesResource } from '../../api/user-story/user-story.service';
+import { toastOnError } from '../../services/error';
 import { storyProgress } from '../../services/progress';
-import { UserStoryApi } from '../../services/user-story.api';
 import { UserStoryEditor } from './forms/user-story/component';
 
 /** Backlog tabs: to validate, validated (not finished yet), finished. */
@@ -25,12 +25,9 @@ const TABS = [
   styleUrl: './template.scss',
 })
 export class BacklogPage {
-  private storyApi = inject(UserStoryApi);
-  private featureApi = inject(FeatureApi);
-
   protected progress = storyProgress;
-  protected stories = rxResource({ stream: () => this.storyApi.list() });
-  protected features = rxResource({ stream: () => this.featureApi.list() });
+  protected stories = listUserStoriesResource();
+  protected features = listFeaturesResource();
 
   protected tab = signal('sandbox');
   protected tabs = computed(() => {
@@ -41,6 +38,11 @@ export class BacklogPage {
 
   protected featureTitle(story: UserStoryOut) {
     return story.feature_id === null ? null : (this.featureTitles().get(story.feature_id) ?? null);
+  }
+
+  constructor() {
+    toastOnError(this.stories);
+    toastOnError(this.features);
   }
 
   protected onCreated() {

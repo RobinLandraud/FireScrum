@@ -16,6 +16,19 @@ prod:
 down:
     docker compose -p firescrum down
 
+# Regenerates contracts/openapi.json from the Rust annotations, then the front client in frontend/src/app/api/.
+# Run after changing a route or an exchanged type. Rust runs in Docker, with the image of backend/Dockerfile.
+contracts:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    docker run --rm \
+      -v "$PWD:/work" -w /work/backend \
+      -v firescrum-cargo-registry:/usr/local/cargo/registry \
+      -v firescrum-cargo-target:/target -e CARGO_TARGET_DIR=/target \
+      rust:1-bookworm \
+      sh -c "cargo test --quiet && chown -R $(id -u):$(id -g) /work/contracts"
+    cd frontend && npx orval
+
 # Runs on the test stack (port 4201, throwaway database), then stops it; KEEP=1 leaves it running.
 # API and browser tests: just tests [--back | --front] [--ui] [Playwright options, e.g. --grep R49]
 tests *args:

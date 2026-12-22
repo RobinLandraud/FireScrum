@@ -1,6 +1,4 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import type { NewTask } from '@contracts/NewTask';
-import type { TaskOut } from '@contracts/TaskOut';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDeleteOutline } from '@ng-icons/material-icons/outline';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -9,10 +7,11 @@ import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { firstValueFrom } from 'rxjs';
+import type { NewTask, TaskOut } from '../../../../api/model';
+import { TaskService } from '../../../../api/task/task.service';
+import { ValidationPointService } from '../../../../api/validation-point/validation-point.service';
 import { toastApiError } from '../../../../services/error';
-import { TaskApi } from '../../../../services/task.api';
 import { TASK_STATUS_LABEL } from '../../../../services/task-status';
-import { ValidationPointApi } from '../../../../services/validation-point.api';
 import { TaskForm } from '../../../backlog/forms/task/component';
 
 /**
@@ -29,8 +28,8 @@ import { TaskForm } from '../../../backlog/forms/task/component';
   styleUrl: './template.scss',
 })
 export class SprintTask {
-  private taskApi = inject(TaskApi);
-  private pointApi = inject(ValidationPointApi);
+  private taskApi = inject(TaskService);
+  private pointApi = inject(ValidationPointService);
   readonly task = input<TaskOut | null>(null);
   readonly userStoryId = input.required<number>();
   readonly readonly = input(false);
@@ -53,9 +52,9 @@ export class SprintTask {
     const t = this.task();
     try {
       if (t) {
-        await firstValueFrom(this.taskApi.update(t.id, body));
+        await firstValueFrom(this.taskApi.updateTask(t.id, body));
       } else {
-        await firstValueFrom(this.taskApi.create(this.userStoryId(), body));
+        await firstValueFrom(this.taskApi.createTask(this.userStoryId(), body));
       }
       this.saved.emit();
     } catch (err) {
@@ -65,7 +64,7 @@ export class SprintTask {
 
   protected async check(pointId: number, checked: boolean) {
     try {
-      await firstValueFrom(this.pointApi.update(pointId, { checked }));
+      await firstValueFrom(this.pointApi.updateValidationPoint(pointId, { checked }));
     } catch (err) {
       toastApiError(err);
     }
@@ -76,7 +75,7 @@ export class SprintTask {
     const t = this.task();
     if (!t) return;
     try {
-      await firstValueFrom(this.taskApi.delete(t.id));
+      await firstValueFrom(this.taskApi.deleteTask(t.id));
       toast.success(`Tâche « ${t.title} » supprimée`);
       this.saved.emit();
     } catch (err) {

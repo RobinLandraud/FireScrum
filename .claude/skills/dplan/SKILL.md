@@ -12,7 +12,7 @@ give the content in the conversation (files are written by the `dwrite` skill).
 2. Follow `docs/specs/_modele/plan.md`, section by section:
    - **Approche**: technical choices (the patterns chosen with the `dpatterns` skill, and its diagrams)
      and the alternatives ruled out, each with its reason;
-   - **Impacts**: database, API, contracts (ts-rs), front;
+   - **Impacts**: database, API, contracts (`openapi.json`), front;
    - **Tâches**: the work split into short tasks `T1`, `T2`…, in the order they will be coded.
      Each task:
      - is small enough to be reviewed in a few minutes: one layer or one behavior, a handful of files;

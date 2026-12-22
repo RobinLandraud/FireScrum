@@ -1,18 +1,15 @@
 import { CdkDrag, type CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import type { SprintOutcome } from '@contracts/SprintOutcome';
-import type { SprintUserStoryOut } from '@contracts/SprintUserStoryOut';
-import type { TaskOut } from '@contracts/TaskOut';
-import type { TaskStatus } from '@contracts/TaskStatus';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matAddCircleOutline } from '@ng-icons/material-icons/outline';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { firstValueFrom } from 'rxjs';
+import type { SprintOutcome, SprintUserStoryOut, TaskOut, TaskStatus } from '../../../../api/model';
+import { TaskService } from '../../../../api/task/task.service';
 import { AppProgress } from '../../../../components/progress/component';
 import { toastApiError } from '../../../../services/error';
 import { storyProgress } from '../../../../services/progress';
-import { TaskApi } from '../../../../services/task.api';
 import { TASK_STATUSES } from '../../../../services/task-status';
 import { SprintTask } from '../task/component';
 
@@ -35,7 +32,7 @@ const OUTCOME_LABEL: Record<SprintOutcome, string> = {
   styleUrl: './template.scss',
 })
 export class SprintStory {
-  private taskApi = inject(TaskApi);
+  private taskApi = inject(TaskService);
   readonly story = input.required<SprintUserStoryOut>();
   readonly featureTitle = input<string | null>(null);
   /** Closed sprint: no moving, no editing, no "+" card. */
@@ -76,7 +73,7 @@ export class SprintStory {
     if (event.previousContainer === event.container) return;
     this.moved.update((m) => ({ ...m, [task.id]: status }));
     try {
-      await firstValueFrom(this.taskApi.setStatus(task.id, { status }));
+      await firstValueFrom(this.taskApi.setTaskStatus(task.id, { status }));
     } catch (err) {
       toastApiError(err);
       this.moved.update((m) => {

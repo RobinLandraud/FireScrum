@@ -10,7 +10,7 @@ Choix techniques et alternatives écartées, en quelques lignes.
 
 - **Base** : tables / colonnes.
 - **API** : routes ajoutées ou modifiées.
-- **Contrats** : types ts-rs.
+- **Contrats** : `openapi.json` (types et annotations de routes).
 - **Front** : pages, composants.
 
 ## Tâches

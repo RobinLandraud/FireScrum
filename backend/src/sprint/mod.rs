@@ -2,16 +2,15 @@ pub mod controller;
 pub mod model;
 mod view;
 
-use axum::{
-    Router,
-    routing::{get, post},
-};
-use sea_orm::DatabaseConnection;
+use utoipa_axum::routes;
 
-pub fn routes() -> Router<DatabaseConnection> {
-    Router::new()
-        .route("/api/sprints", get(view::list).post(view::launch))
-        .route("/api/sprints/current", get(view::current))
-        .route("/api/sprints/{id}", get(view::get))
-        .route("/api/sprints/{id}/close", post(view::close))
+use crate::api::ApiRouter;
+
+/// Routes of the sprints.
+pub fn routes() -> ApiRouter {
+    ApiRouter::new()
+        .routes(routes!(view::list, view::launch))
+        .routes(routes!(view::current))
+        .routes(routes!(view::get))
+        .routes(routes!(view::close))
 }

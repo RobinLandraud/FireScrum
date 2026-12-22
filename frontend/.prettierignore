@@ -1,4 +1,6 @@
 # Generated code (Spartan, build): not formatted
 libs/ui
+# Generated from contracts/openapi.json by Orval (just contracts)
+src/app/api
 dist
 package-lock.json

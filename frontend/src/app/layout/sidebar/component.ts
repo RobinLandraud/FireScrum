@@ -1,6 +1,5 @@
 // Shell taken from TailAdmin Angular (MIT, see THIRD-PARTY-NOTICES.md).
 import { Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -15,7 +14,8 @@ import {
   matViewListOutline,
 } from '@ng-icons/material-icons/outline';
 import { filter } from 'rxjs';
-import { ProjectApi } from '../../services/project.api';
+import { getProjectResource } from '../../api/project/project.service';
+import { toastOnError } from '../../services/error';
 import { SidebarService } from '../../services/sidebar';
 import { ThemeService } from '../../services/theme';
 
@@ -44,8 +44,7 @@ import { ThemeService } from '../../services/theme';
 export class AppSidebar {
   protected sidebar = inject(SidebarService);
   protected theme = inject(ThemeService);
-  private projectApi = inject(ProjectApi);
-  protected project = rxResource({ stream: () => this.projectApi.get() });
+  protected project = getProjectResource();
 
   /** Adding a page = adding a line. */
   protected links = [
@@ -65,6 +64,7 @@ export class AppSidebar {
   });
 
   constructor() {
+    toastOnError(this.project);
     // On mobile, changing page closes the sidebar.
     inject(Router)
       .events.pipe(filter((e) => e instanceof NavigationEnd))

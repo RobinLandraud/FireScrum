@@ -1,13 +1,12 @@
 import { Component, inject, input, linkedSignal, output } from '@angular/core';
-import type { SprintDetailOut } from '@contracts/SprintDetailOut';
-import type { SprintUserStoryOut } from '@contracts/SprintUserStoryOut';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { firstValueFrom } from 'rxjs';
+import type { SprintDetailOut, SprintUserStoryOut } from '../../../../api/model';
+import { SprintService } from '../../../../api/sprint/sprint.service';
 import { toastApiError } from '../../../../services/error';
-import { SprintApi } from '../../../../services/sprint.api';
 
 /** PO's choice for a US: closed, carried over, or nothing (returned to the backlog). */
 type Choice = 'closed' | 'carried' | null;
@@ -26,7 +25,7 @@ function initialChoice(story: SprintUserStoryOut): Choice {
   styleUrl: './template.scss',
 })
 export class CloseSprintForm {
-  private api = inject(SprintApi);
+  private api = inject(SprintService);
   readonly sprint = input.required<SprintDetailOut>();
   readonly sprintClosed = output();
 
@@ -43,7 +42,7 @@ export class CloseSprintForm {
     const ids = (choice: Choice) => entries.filter(([, c]) => c === choice).map(([id]) => Number(id));
     try {
       await firstValueFrom(
-        this.api.close(this.sprint().id, { closed_user_story_ids: ids('closed'), carried_user_story_ids: ids('carried') }),
+        this.api.closeSprint(this.sprint().id, { closed_user_story_ids: ids('closed'), carried_user_story_ids: ids('carried') }),
       );
       toast.success(`Sprint « ${this.sprint().name} » clôturé`);
       this.sprintClosed.emit();

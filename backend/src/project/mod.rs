@@ -2,9 +2,11 @@ pub mod controller;
 pub mod model;
 mod view;
 
-use axum::{Router, routing::get};
-use sea_orm::DatabaseConnection;
+use utoipa_axum::routes;
 
-pub fn routes() -> Router<DatabaseConnection> {
-    Router::new().route("/api/project", get(view::get))
+use crate::api::ApiRouter;
+
+/// Routes of the project.
+pub fn routes() -> ApiRouter {
+    ApiRouter::new().routes(routes!(view::get))
 }

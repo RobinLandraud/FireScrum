@@ -1,17 +1,15 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
-import type { FeatureOut } from '@contracts/FeatureOut';
-import type { NewTask } from '@contracts/NewTask';
-import type { UserStoryOut } from '@contracts/UserStoryOut';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { firstValueFrom } from 'rxjs';
+import type { FeatureOut, NewTask, UserStoryOut } from '../../../../../api/model';
+import { UserStoryService } from '../../../../../api/user-story/user-story.service';
 import { AppStepPicker } from '../../../../../components/step-picker/component';
 import { toastApiError } from '../../../../../services/error';
-import { UserStoryApi } from '../../../../../services/user-story.api';
 
 const FIBONACCI = [1, 2, 3, 5, 8, 13, 21];
 /** The feature dropdown handles strings; converted on submit. `feature: ''` = no feature. */
@@ -26,7 +24,7 @@ const EMPTY = { title: '', description: '', velocity: 1, feature: '' };
   styleUrl: './template.scss',
 })
 export class UserStoryForm {
-  private api = inject(UserStoryApi);
+  private api = inject(UserStoryService);
   readonly features = input<FeatureOut[]>([]);
   readonly story = input<UserStoryOut | null>(null);
   /** Tasks to create with the US (creation only): at least one is required. */
@@ -58,10 +56,10 @@ export class UserStoryForm {
       const story = this.story();
       try {
         if (story) {
-          await firstValueFrom(this.api.update(story.id, body));
+          await firstValueFrom(this.api.updateUserStory(story.id, body));
           toast.success('US mise à jour');
         } else {
-          await firstValueFrom(this.api.create({ ...body, tasks: this.tasks() }));
+          await firstValueFrom(this.api.createUserStory({ ...body, tasks: this.tasks() }));
         }
         this.saved.emit();
       } catch (err) {
