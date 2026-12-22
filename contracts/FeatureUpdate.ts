@@ -2,6 +2,6 @@
 
 export type FeatureUpdate = { 
 /**
- * `null` pour retirer l'US de sa feature.
+ * `null` to remove the US from its feature.
  */
 feature_id: number | null, };

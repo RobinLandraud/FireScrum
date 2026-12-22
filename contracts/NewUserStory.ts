@@ -2,10 +2,10 @@
 import type { NewTask } from "./NewTask";
 
 /**
- * Création : les champs de l'US et au moins une tâche, créés ensemble.
+ * Creation: the US fields and at least one task, created together.
  */
 export type NewUserStory = { tasks: Array<NewTask>, title: string, description: string, velocity: number, 
 /**
- * Facultative : `null` pour une US sans feature.
+ * Optional: `null` for a US without a feature.
  */
 feature_id: number | null, };

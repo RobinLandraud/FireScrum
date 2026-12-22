@@ -4,6 +4,6 @@ import type { UserStoryStatus } from "./UserStoryStatus";
 
 export type UserStoryOut = { id: number, feature_id: number | null, title: string, description: string, velocity: number, validated: boolean, done: boolean, 
 /**
- * Absent des photos des sprints clos avant son ajout.
+ * Missing from snapshots of sprints closed before it was added.
  */
 status: UserStoryStatus, tasks: Array<TaskOut>, };

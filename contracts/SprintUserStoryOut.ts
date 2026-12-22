@@ -5,10 +5,10 @@ import type { UserStoryStatus } from "./UserStoryStatus";
 
 export type SprintUserStoryOut = { 
 /**
- * `null` tant que le sprint est en cours, puis le sort choisi par le PO à la clôture.
+ * `null` while the sprint is active, then the outcome chosen by the PO at closing.
  */
 outcome: SprintOutcome | null, id: number, feature_id: number | null, title: string, description: string, velocity: number, validated: boolean, done: boolean, 
 /**
- * Absent des photos des sprints clos avant son ajout.
+ * Missing from snapshots of sprints closed before it was added.
  */
 status: UserStoryStatus, tasks: Array<TaskOut>, };

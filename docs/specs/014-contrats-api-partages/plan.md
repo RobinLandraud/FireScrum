@@ -110,9 +110,9 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
   tous avec `{ "error": "Invalid request: …" }`.
   → vérif : `just tests --back`.
   → à regarder : `PATCH /api/tasks/1/status` avec `{"status":"blocked"}` dans Bruno.
-- [ ] **T4 — Génération** : test `export_openapi`, recette `just contracts` (`cargo test` dans Docker, puis `npx orval` dans `frontend/`) qui remplace `scripts/gen-contracts.sh`, `frontend/orval.config.ts`, exclusions Prettier/ESLint de `src/app/api/`. Points à vérifier sur le code produit pour health :
-  - `i64` donne bien `number` en zod ;
-  - un `…Resource()` accepte un paramètre absent (sinon, adaptation prévue en T9).
+- [x] **T4 — Génération** : test `export_openapi`, recette `just contracts` (`cargo test` dans Docker, puis `npx orval` dans `frontend/`) qui remplace `scripts/gen-contracts.sh`, `frontend/orval.config.ts`, exclusions Prettier/ESLint de `src/app/api/`. Points à vérifier sur le code produit pour health :
+  - `i64` donne bien `number` en zod : oui, `zod.int()` ;
+  - un `…Resource()` accepte un paramètre absent : oui, il prend un `Signal<number | undefined>` et n'envoie rien tant qu'il vaut `undefined` (pas d'adaptation en T9).
 
   → vérif : `just contracts` produit `contracts/openapi.json` et `frontend/src/app/api/health/` ; `npm run lint` + `npm run build`.
   → à regarder : `contracts/openapi.json` (health en `"security": [{}]`), l'arborescence de `src/app/api/`.

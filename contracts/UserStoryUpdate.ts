@@ -2,6 +2,6 @@
 
 export type UserStoryUpdate = { title: string, description: string, velocity: number, 
 /**
- * Facultative : `null` pour une US sans feature.
+ * Optional: `null` for a US without a feature.
  */
 feature_id: number | null, };

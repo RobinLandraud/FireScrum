@@ -57,4 +57,14 @@ mod tests {
         let (_, doc) = super::build();
         assert!(doc.paths.paths.contains_key("/api/health"));
     }
+
+    /// Writes `contracts/openapi.json`, the source of the generated front client (run by `just contracts`,
+    /// like every `cargo test`).
+    #[test]
+    fn export_openapi() {
+        let (_, doc) = super::build();
+        let json = doc.to_pretty_json().expect("the OpenAPI document serializes");
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../contracts/openapi.json");
+        std::fs::write(file, json + "\n").expect("contracts/ is writable");
+    }
 }
