@@ -1,6 +1,6 @@
 use sea_orm::ConnectionTrait;
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use utoipa::ToSchema;
 
 use super::model;
 use crate::error::AppError;
@@ -14,8 +14,7 @@ use crate::task::{
 const FIBONACCI: [i32; 7] = [1, 2, 3, 5, 8, 13, 21];
 
 /// Status of a US, computed (not stored).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum UserStoryStatus {
     /// Sandbox: not validated yet.
@@ -42,18 +41,20 @@ impl UserStoryStatus {
     }
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, ToSchema)]
 pub struct UserStoryOut {
     pub id: i64,
+    /// Always sent, `null` for a US without a feature.
+    #[schema(required = true)]
     pub feature_id: Option<i64>,
     pub title: String,
     pub description: String,
     pub velocity: i32,
     pub validated: bool,
     pub done: bool,
-    /// Missing from snapshots of sprints closed before it was added.
+    /// Missing from snapshots of sprints closed before it was added, but always sent.
     #[serde(default)]
+    #[schema(required = true)]
     pub status: UserStoryStatus,
     pub tasks: Vec<TaskOut>,
 }
@@ -92,8 +93,7 @@ pub async fn serialize_many(
         .collect())
 }
 
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct UserStoryUpdate {
     pub title: String,
     #[serde(default)]
@@ -119,8 +119,7 @@ impl UserStoryUpdate {
 }
 
 /// Creation: the US fields and at least one task, created together.
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct NewUserStory {
     #[serde(flatten)]
     pub story: UserStoryUpdate,
@@ -137,8 +136,7 @@ impl NewUserStory {
     }
 }
 
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct FeatureUpdate {
     /// `null` to remove the US from its feature.
     pub feature_id: Option<i64>,

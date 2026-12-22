@@ -1,6 +1,4 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import type { FeatureOut } from '@contracts/FeatureOut';
-import type { UserStoryOut } from '@contracts/UserStoryOut';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matAddCircleOutline, matRemoveCircleOutline } from '@ng-icons/material-icons/outline';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -9,12 +7,13 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { firstValueFrom } from 'rxjs';
+import type { FeatureOut, UserStoryOut } from '../../../../api/model';
+import { UserStoryService } from '../../../../api/user-story/user-story.service';
 import { toastApiError } from '../../../../services/error';
 import { fuzzyFilter } from '../../../../services/fuzzy';
 import { AppProgress } from '../../../../components/progress/component';
 import { storyProgress } from '../../../../services/progress';
 import { USER_STORY_STATUS } from '../../../../services/user-story-status';
-import { UserStoryApi } from '../../../../services/user-story.api';
 import { FeatureForm } from './form/component';
 
 /**
@@ -32,7 +31,7 @@ import { FeatureForm } from './form/component';
   styleUrl: './template.scss',
 })
 export class FeatureEditor {
-  private storyApi = inject(UserStoryApi);
+  private storyApi = inject(UserStoryService);
   readonly feature = input<FeatureOut | null>(null);
   /** Unfinished USs without a feature, offered for adding. */
   readonly unassigned = input<UserStoryOut[]>([]);
@@ -84,7 +83,7 @@ export class FeatureEditor {
 
   private async setFeature(storyId: number, featureId: number | null) {
     try {
-      await firstValueFrom(this.storyApi.setFeature(storyId, { feature_id: featureId }));
+      await firstValueFrom(this.storyApi.setUserStoryFeature(storyId, { feature_id: featureId }));
       this.changed.emit();
     } catch (err) {
       toastApiError(err);

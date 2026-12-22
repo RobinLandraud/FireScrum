@@ -9,6 +9,140 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/features": {
+      "get": {
+        "tags": [
+          "feature"
+        ],
+        "summary": "Full backlog: features > USs > tasks > validation points.",
+        "operationId": "listFeatures",
+        "responses": {
+          "200": {
+            "description": "Features of the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeatureOut"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "feature"
+        ],
+        "summary": "Creates the feature and attaches the chosen USs to it, in a single transaction.\n400 if one of these USs does not exist or already has a feature.",
+        "operationId": "createFeature",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFeature"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Feature created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Blank title, or a US missing, already in a feature or finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/features/{id}": {
+      "put": {
+        "tags": [
+          "feature"
+        ],
+        "summary": "Edits the title and description. 404 if the feature does not exist.",
+        "operationId": "updateFeature",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeatureDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Feature updated"
+          },
+          "400": {
+            "description": "Blank title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Feature missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -79,10 +213,851 @@
           }
         ]
       }
+    },
+    "/api/sprints": {
+      "get": {
+        "tags": [
+          "sprint"
+        ],
+        "summary": "Sprints of the project, newest first.",
+        "operationId": "listSprints",
+        "responses": {
+          "200": {
+            "description": "Sprints of the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SprintOut"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "sprint"
+        ],
+        "summary": "Launches a sprint with the chosen USs (carried-over USs are only pre-checked by the front).",
+        "operationId": "launchSprint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSprint"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Sprint launched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SprintDetailOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Blank name, no US, or a US missing, not accepted or finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A sprint is already active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/sprints/current": {
+      "get": {
+        "tags": [
+          "sprint"
+        ],
+        "summary": "The active sprint, with its USs and tasks. 404 if no sprint is active.",
+        "operationId": "getCurrentSprint",
+        "responses": {
+          "200": {
+            "description": "Active sprint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SprintDetailOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active sprint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/sprints/{id}": {
+      "get": {
+        "tags": [
+          "sprint"
+        ],
+        "summary": "A sprint, active (live USs) or closed (snapshot taken at closing). 404 if it does not exist.",
+        "operationId": "getSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sprint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SprintDetailOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sprint missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/sprints/{id}/close": {
+      "post": {
+        "tags": [
+          "sprint"
+        ],
+        "summary": "Closing: each US gets its outcome (closed, carried over, returned to the backlog), closed USs are finished,\nthen the snapshot of each US and its tasks is saved.",
+        "operationId": "closeSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseSprint"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Sprint closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SprintDetailOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A US outside the sprint, or both closed and carried over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sprint missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sprint already closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/tasks/{id}": {
+      "put": {
+        "tags": [
+          "task"
+        ],
+        "summary": "Same body as creation. Points are synced by label: a kept point keeps its checked\nstate, a removed point is deleted, a new label creates an unchecked point.\n404 if the task does not exist, 409 if a point is added to a done task or if its US is finished.",
+        "operationId": "updateTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewTask"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Task updated"
+          },
+          "400": {
+            "description": "Blank name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Point added to a done task, or user story finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "task"
+        ],
+        "summary": "404 if the task does not exist, 409 if its US is finished.",
+        "operationId": "deleteTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Task deleted"
+          },
+          "404": {
+            "description": "Task missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User story finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/tasks/{id}/status": {
+      "patch": {
+        "tags": [
+          "task"
+        ],
+        "summary": "Moves the task to another column of the board.\n404 if the task does not exist, 409 if its US is finished or if it goes to `done` with an unchecked point.",
+        "operationId": "setTaskStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Status changed"
+          },
+          "404": {
+            "description": "Task missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User story finished, or a validation point unchecked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/user-stories": {
+      "get": {
+        "tags": [
+          "user-story"
+        ],
+        "summary": "All USs of the project (with their tasks), with or without a feature.",
+        "operationId": "listUserStories",
+        "responses": {
+          "200": {
+            "description": "User stories of the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserStoryOut"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "user-story"
+        ],
+        "summary": "Creates the US and its tasks in a single transaction. 404 if `feature_id` matches no feature.",
+        "operationId": "createUserStory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewUserStory"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "User story created with its tasks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStoryOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Blank title, velocity outside Fibonacci, no task, or a task without a name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Feature missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/user-stories/{id}": {
+      "put": {
+        "tags": [
+          "user-story"
+        ],
+        "summary": "404 if the US or the feature does not exist, 409 if the US is finished.",
+        "operationId": "updateUserStory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserStoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "User story updated"
+          },
+          "400": {
+            "description": "Blank title or velocity outside Fibonacci",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User story or feature missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User story finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/user-stories/{id}/feature": {
+      "patch": {
+        "tags": [
+          "user-story"
+        ],
+        "summary": "Moves the US to a feature, or out of its feature with `null`.\n404 if the US or the feature does not exist, 409 if the US is finished.",
+        "operationId": "setUserStoryFeature",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeatureUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Feature of the user story changed"
+          },
+          "404": {
+            "description": "User story or feature missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User story finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/user-stories/{id}/tasks": {
+      "post": {
+        "tags": [
+          "task"
+        ],
+        "summary": "Adds a task, with its validation points, to the US. 404 if the US does not exist, 409 if it is finished.",
+        "operationId": "createTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewTask"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Task created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Blank name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User story missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User story finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/user-stories/{id}/validate": {
+      "post": {
+        "tags": [
+          "user-story"
+        ],
+        "summary": "Accepts the US: it leaves the Sandbox and can enter a sprint. 404 if the US does not exist.",
+        "operationId": "validateUserStory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "User story accepted"
+          },
+          "404": {
+            "description": "User story missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/validation-points/{id}": {
+      "patch": {
+        "tags": [
+          "validation-point"
+        ],
+        "summary": "Checks or unchecks the point.\n404 if the point does not exist, 409 if the US is finished or if a point of a \"Terminé\" task is unchecked.",
+        "operationId": "updateValidationPoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the item named by the URL.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PointUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Point updated"
+          },
+          "404": {
+            "description": "Validation point missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User story finished, or point of a done task unchecked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "CloseSprint": {
+        "type": "object",
+        "description": "Closing: closed USs are finished, carried-over USs will be pre-checked at the next launch,\nthe others return to the backlog.",
+        "properties": {
+          "closed_user_story_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "carried_user_story_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Body of every error response.",
@@ -92,6 +1067,61 @@
         "properties": {
           "error": {
             "type": "string"
+          }
+        }
+      },
+      "FeatureDetails": {
+        "type": "object",
+        "description": "Editable fields of a feature.",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "FeatureOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "user_stories"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "user_stories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserStoryOut"
+            }
+          }
+        }
+      },
+      "FeatureUpdate": {
+        "type": "object",
+        "properties": {
+          "feature_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "`null` to remove the US from its feature."
           }
         }
       },
@@ -113,6 +1143,97 @@
           }
         }
       },
+      "NewFeature": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FeatureDetails"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "user_story_ids": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        ],
+        "description": "Creation: the feature's fields and the USs (without a feature) to attach to it."
+      },
+      "NewSprint": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "user_story_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "NewTask": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "validation_points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NewUserStory": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserStoryUpdate"
+          },
+          {
+            "type": "object",
+            "required": [
+              "tasks"
+            ],
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NewTask"
+                }
+              }
+            }
+          }
+        ],
+        "description": "Creation: the US fields and at least one task, created together."
+      },
+      "PointUpdate": {
+        "type": "object",
+        "required": [
+          "checked"
+        ],
+        "properties": {
+          "checked": {
+            "type": "boolean"
+          }
+        }
+      },
       "ProjectOut": {
         "type": "object",
         "description": "The project, as shown in the sidebar.",
@@ -127,6 +1248,256 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "SprintDetailOut": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SprintOut"
+          },
+          {
+            "type": "object",
+            "required": [
+              "total_velocity",
+              "user_stories"
+            ],
+            "properties": {
+              "total_velocity": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "user_stories": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SprintUserStoryOut"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "SprintOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SprintStatus"
+          }
+        }
+      },
+      "SprintOutcome": {
+        "type": "string",
+        "description": "Outcome of a US when the sprint is closed.",
+        "enum": [
+          "closed",
+          "carried",
+          "returned"
+        ]
+      },
+      "SprintStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "closed"
+        ]
+      },
+      "SprintUserStoryOut": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserStoryOut"
+          },
+          {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SprintOutcome",
+                    "description": "`null` while the sprint is active, then the outcome chosen by the PO at closing."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "StatusUpdate": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          }
+        }
+      },
+      "TaskOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "status",
+          "validation_points"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          },
+          "validation_points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationPointOut"
+            }
+          }
+        }
+      },
+      "TaskStatus": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "in_progress",
+          "in_review",
+          "done"
+        ]
+      },
+      "UserStoryOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "feature_id",
+          "title",
+          "description",
+          "velocity",
+          "validated",
+          "done",
+          "status",
+          "tasks"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "feature_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Always sent, `null` for a US without a feature."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "velocity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "validated": {
+            "type": "boolean"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStoryStatus",
+            "description": "Missing from snapshots of sprints closed before it was added, but always sent."
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            }
+          }
+        }
+      },
+      "UserStoryStatus": {
+        "type": "string",
+        "description": "Status of a US, computed (not stored).",
+        "enum": [
+          "pending",
+          "planned",
+          "in_progress",
+          "done"
+        ]
+      },
+      "UserStoryUpdate": {
+        "type": "object",
+        "required": [
+          "title",
+          "velocity"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "velocity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "feature_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Optional: `null` for a US without a feature."
+          }
+        }
+      },
+      "ValidationPointOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "checked"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "label": {
+            "type": "string"
+          },
+          "checked": {
+            "type": "boolean"
           }
         }
       }

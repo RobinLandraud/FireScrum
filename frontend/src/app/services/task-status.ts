@@ -1,4 +1,4 @@
-import type { TaskStatus } from '@contracts/TaskStatus';
+import type { TaskStatus } from '../api/model';
 
 /** Sprint board columns, in order. */
 export const TASK_STATUSES: { value: TaskStatus; label: string }[] = [

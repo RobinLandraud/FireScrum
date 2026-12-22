@@ -2,14 +2,13 @@ use std::collections::HashMap;
 
 use sea_orm::DatabaseConnection;
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use utoipa::ToSchema;
 
 use super::model;
 use crate::error::AppError;
 use crate::user_story::{self, controller::UserStoryOut};
 
-#[derive(Serialize, TS)]
-#[ts(export)]
+#[derive(Serialize, ToSchema)]
 pub struct FeatureOut {
     pub id: i64,
     pub title: String,
@@ -48,8 +47,7 @@ pub async fn serialize_many(
 }
 
 /// Editable fields of a feature.
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct FeatureDetails {
     pub title: String,
     #[serde(default)]
@@ -66,8 +64,7 @@ impl FeatureDetails {
 }
 
 /// Creation: the feature's fields and the USs (without a feature) to attach to it.
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct NewFeature {
     #[serde(flatten)]
     pub details: FeatureDetails,

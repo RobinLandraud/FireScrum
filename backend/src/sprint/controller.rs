@@ -2,15 +2,14 @@ use std::collections::HashMap;
 
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr};
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use utoipa::ToSchema;
 
 use super::model::{self, SprintOutcome, SprintStatus};
 use crate::error::AppError;
 use crate::project::model::PROJECT_ID;
 use crate::user_story::{self, controller::UserStoryOut};
 
-#[derive(Serialize, TS)]
-#[ts(export)]
+#[derive(Serialize, ToSchema)]
 pub struct SprintOut {
     pub id: i64,
     pub name: String,
@@ -23,17 +22,16 @@ impl From<model::Model> for SprintOut {
     }
 }
 
-#[derive(Serialize, TS)]
-#[ts(export)]
+#[derive(Serialize, ToSchema)]
 pub struct SprintUserStoryOut {
     #[serde(flatten)]
     pub story: UserStoryOut,
     /// `null` while the sprint is active, then the outcome chosen by the PO at closing.
+    #[schema(required = true)]
     pub outcome: Option<SprintOutcome>,
 }
 
-#[derive(Serialize, TS)]
-#[ts(export)]
+#[derive(Serialize, ToSchema)]
 pub struct SprintDetailOut {
     #[serde(flatten)]
     pub sprint: SprintOut,
@@ -68,8 +66,7 @@ pub async fn detail(db: &DatabaseConnection, id: i64) -> Result<SprintDetailOut,
     })
 }
 
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct NewSprint {
     pub name: String,
     #[serde(default)]
@@ -102,8 +99,7 @@ impl NewSprint {
 
 /// Closing: closed USs are finished, carried-over USs will be pre-checked at the next launch,
 /// the others return to the backlog.
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct CloseSprint {
     #[serde(default)]
     pub closed_user_story_ids: Vec<i64>,

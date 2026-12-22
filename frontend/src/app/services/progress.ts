@@ -1,5 +1,4 @@
-import type { FeatureOut } from '@contracts/FeatureOut';
-import type { UserStoryOut } from '@contracts/UserStoryOut';
+import type { FeatureOut, UserStoryOut } from '../api/model';
 
 export interface Progress {
   value: number;

@@ -36,29 +36,45 @@ impl Modify for SessionScheme {
 
 /// Builds the routes and their OpenAPI document together, so they cannot differ.
 pub fn build() -> (Router<DatabaseConnection>, utoipa::openapi::OpenApi) {
-    let (router, doc) = ApiRouter::with_openapi(ApiDoc::openapi())
+    ApiRouter::with_openapi(ApiDoc::openapi())
         .merge(health::routes())
         .merge(project::routes())
-        .split_for_parts();
-
-    // Modules not migrated yet: plain axum routes, outside the contract until their task of plan 014.
-    let router = router
         .merge(feature::routes())
         .merge(user_story::routes())
         .merge(task::routes())
         .merge(validation_point::routes())
-        .merge(sprint::routes());
-    (router, doc)
+        .merge(sprint::routes())
+        .split_for_parts()
 }
 
 #[cfg(test)]
 mod tests {
-    /// `build()` does not panic, and the routes mounted through `ApiRouter` are in the document.
+    /// `build()` does not panic, and every route of the API is in the document.
     #[test]
     fn every_contract_route_is_documented() {
         let (_, doc) = super::build();
-        assert!(doc.paths.paths.contains_key("/api/health"));
-        assert!(doc.paths.paths.contains_key("/api/project"));
+        let mut paths: Vec<&str> = doc.paths.paths.keys().map(String::as_str).collect();
+        let mut expected = vec![
+            "/api/health",
+            "/api/project",
+            "/api/features",
+            "/api/features/{id}",
+            "/api/user-stories",
+            "/api/user-stories/{id}",
+            "/api/user-stories/{id}/validate",
+            "/api/user-stories/{id}/feature",
+            "/api/user-stories/{id}/tasks",
+            "/api/tasks/{id}",
+            "/api/tasks/{id}/status",
+            "/api/validation-points/{id}",
+            "/api/sprints",
+            "/api/sprints/current",
+            "/api/sprints/{id}",
+            "/api/sprints/{id}/close",
+        ];
+        paths.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(paths, expected);
     }
 
     /// Writes `contracts/openapi.json`, the source of the generated front client (run by `just contracts`,

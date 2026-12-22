@@ -1,7 +1,4 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import type { FeatureOut } from '@contracts/FeatureOut';
-import type { NewTask } from '@contracts/NewTask';
-import type { UserStoryOut } from '@contracts/UserStoryOut';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDeleteOutline, matEditOutline } from '@ng-icons/material-icons/outline';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -10,9 +7,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { firstValueFrom } from 'rxjs';
+import type { FeatureOut, NewTask, UserStoryOut } from '../../../../api/model';
+import { UserStoryService } from '../../../../api/user-story/user-story.service';
+import { TaskService } from '../../../../api/task/task.service';
 import { toastApiError } from '../../../../services/error';
-import { TaskApi } from '../../../../services/task.api';
-import { UserStoryApi } from '../../../../services/user-story.api';
 import { TaskForm } from '../task/component';
 import { UserStoryForm } from './form/component';
 
@@ -36,8 +34,8 @@ interface TaskRow {
   styleUrl: './template.scss',
 })
 export class UserStoryEditor {
-  private storyApi = inject(UserStoryApi);
-  private taskApi = inject(TaskApi);
+  private storyApi = inject(UserStoryService);
+  private taskApi = inject(TaskService);
   readonly story = input<UserStoryOut | null>(null);
   readonly features = input<FeatureOut[]>([]);
   /** Details saved (or US created): the parent closes the modal. */
@@ -82,9 +80,9 @@ export class UserStoryEditor {
     }
     try {
       if (key === null) {
-        await firstValueFrom(this.taskApi.create(s.id, body));
+        await firstValueFrom(this.taskApi.createTask(s.id, body));
       } else {
-        await firstValueFrom(this.taskApi.update(key, body));
+        await firstValueFrom(this.taskApi.updateTask(key, body));
       }
       this.changed.emit();
     } catch (err) {
@@ -99,7 +97,7 @@ export class UserStoryEditor {
       return;
     }
     try {
-      await firstValueFrom(this.taskApi.delete(row.key));
+      await firstValueFrom(this.taskApi.deleteTask(row.key));
       toast.success(`Tâche « ${row.title} » supprimée`);
       this.changed.emit();
     } catch (err) {
@@ -111,7 +109,7 @@ export class UserStoryEditor {
     const s = this.story();
     if (!s) return;
     try {
-      await firstValueFrom(this.storyApi.validate(s.id));
+      await firstValueFrom(this.storyApi.validateUserStory(s.id));
       toast.success(`« ${s.title} » acceptée`);
       this.changed.emit();
     } catch (err) {

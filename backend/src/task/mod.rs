@@ -2,15 +2,14 @@ pub mod controller;
 pub mod model;
 mod view;
 
-use axum::{
-    Router,
-    routing::{patch, post, put},
-};
-use sea_orm::DatabaseConnection;
+use utoipa_axum::routes;
 
-pub fn routes() -> Router<DatabaseConnection> {
-    Router::new()
-        .route("/api/user-stories/{id}/tasks", post(view::create))
-        .route("/api/tasks/{id}", put(view::update).delete(view::delete))
-        .route("/api/tasks/{id}/status", patch(view::update_status))
+use crate::api::ApiRouter;
+
+/// Routes of the tasks.
+pub fn routes() -> ApiRouter {
+    ApiRouter::new()
+        .routes(routes!(view::create))
+        .routes(routes!(view::update, view::delete))
+        .routes(routes!(view::update_status))
 }

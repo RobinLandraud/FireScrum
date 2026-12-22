@@ -1,10 +1,9 @@
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use utoipa::ToSchema;
 
 use super::model;
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, ToSchema)]
 pub struct ValidationPointOut {
     pub id: i64,
     pub label: String,
@@ -17,8 +16,7 @@ impl From<model::Model> for ValidationPointOut {
     }
 }
 
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct PointUpdate {
     pub checked: bool,
 }

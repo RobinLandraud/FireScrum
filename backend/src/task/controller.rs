@@ -2,14 +2,13 @@ use std::collections::HashMap;
 
 use sea_orm::ConnectionTrait;
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use utoipa::ToSchema;
 
 use super::model::{self, TaskStatus};
 use crate::error::AppError;
 use crate::validation_point::{self, controller::ValidationPointOut};
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, ToSchema)]
 pub struct TaskOut {
     pub id: i64,
     pub title: String,
@@ -45,8 +44,7 @@ pub async fn by_user_story(
     Ok(result)
 }
 
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct NewTask {
     pub title: String,
     #[serde(default)]
@@ -64,8 +62,7 @@ impl NewTask {
     }
 }
 
-#[derive(Deserialize, TS)]
-#[ts(export)]
+#[derive(Deserialize, ToSchema)]
 pub struct StatusUpdate {
     pub status: TaskStatus,
 }

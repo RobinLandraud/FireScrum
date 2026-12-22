@@ -124,16 +124,16 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 
   → vérif : `just contracts`, lint + build, `just tests`.
   → à regarder : le nom du projet dans la sidebar, l'entrée `getProject` dans `openapi.json`.
-- [ ] **T6 — Module feature** : 3 handlers annotés avec leurs codes d'erreur ; `ToSchema` sur `FeatureOut`, `NewFeature`, `FeatureUpdate`, `FeatureDetails` ; page Features et ses formulaires migrés ; `feature.api.ts` et les contrats correspondants supprimés.
+- [x] **T6 — Module feature** : 3 handlers annotés avec leurs codes d'erreur ; `ToSchema` sur `FeatureOut`, `NewFeature`, `FeatureUpdate`, `FeatureDetails` ; page Features et ses formulaires migrés ; `feature.api.ts` et les contrats correspondants supprimés.
   → vérif : `just contracts`, lint + build, `just tests` (recettes features).
   → à regarder : créer et modifier une feature dans le navigateur.
-- [ ] **T7 — Module user story** : 5 handlers, types `NewUserStory`, `UserStoryOut`, `UserStoryUpdate`, `UserStoryStatus`… ; Backlog et formulaires d'US migrés ; `user-story.api.ts` supprimé.
+- [x] **T7 — Module user story** : 5 handlers, types `NewUserStory`, `UserStoryOut`, `UserStoryUpdate`, `UserStoryStatus`… ; Backlog et formulaires d'US migrés ; `user-story.api.ts` supprimé.
   → vérif : `just contracts`, lint + build, `just tests`.
   → à regarder : le Backlog (créer, valider une US, l'associer à une feature).
-- [ ] **T8 — Modules task et validation point** : 4 + 1 handlers, types `NewTask`, `TaskOut`, `StatusUpdate`, `TaskStatus`, `PointUpdate`, `ValidationPointOut` ; formulaire de tâche et cases à cocher migrés ; `task.api.ts` et `validation-point.api.ts` supprimés.
+- [x] **T8 — Modules task et validation point** : 4 + 1 handlers, types `NewTask`, `TaskOut`, `StatusUpdate`, `TaskStatus`, `PointUpdate`, `ValidationPointOut` ; formulaire de tâche et cases à cocher migrés ; `task.api.ts` et `validation-point.api.ts` supprimés.
   → vérif : `just contracts`, lint + build, `just tests`.
   → à regarder : déplacer une tâche, cocher un point, et la 409 « Sors d'abord la tâche de Terminé. » en toast.
-- [ ] **T9 — Module sprint** : 5 handlers, types `NewSprint`, `CloseSprint`, `SprintOut`, `SprintDetailOut`, `SprintOutcome`, `SprintStatus`, `SprintUserStoryOut` ; page Sprint (sprint affiché sans id, rechargements après une action) et formulaires de lancement et de clôture migrés ; `sprint.api.ts` supprimé.
+- [x] **T9 — Module sprint** : 5 handlers, types `NewSprint`, `CloseSprint`, `SprintOut`, `SprintDetailOut`, `SprintOutcome`, `SprintStatus`, `SprintUserStoryOut` ; page Sprint (sprint affiché sans id, rechargements après une action) et formulaires de lancement et de clôture migrés ; `sprint.api.ts` supprimé.
   → vérif : `just contracts`, lint + build, `just tests`.
   → à regarder : lancer, consulter, puis clôturer un sprint ; la page Sprint sans aucun sprint.
 - [ ] **T10 — Retrait de ts-rs** : dépendance `ts-rs`, `backend/.cargo/config.toml` (`TS_RS_*`), alias `@contracts/*` du `tsconfig.json`, `COPY contracts` du Dockerfile front, `.dockerignore` si besoin, `contracts/*.ts` restants. Vérification R115 : aucune chaîne `'/api/` dans `frontend/src/app` hors de `api/`.
