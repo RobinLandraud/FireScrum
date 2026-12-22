@@ -136,7 +136,7 @@ Courtes, dans l'ordre : le code s'arrête après chaque tâche pour validation.
 - [x] **T9 — Module sprint** : 5 handlers, types `NewSprint`, `CloseSprint`, `SprintOut`, `SprintDetailOut`, `SprintOutcome`, `SprintStatus`, `SprintUserStoryOut` ; page Sprint (sprint affiché sans id, rechargements après une action) et formulaires de lancement et de clôture migrés ; `sprint.api.ts` supprimé.
   → vérif : `just contracts`, lint + build, `just tests`.
   → à regarder : lancer, consulter, puis clôturer un sprint ; la page Sprint sans aucun sprint.
-- [ ] **T10 — Retrait de ts-rs** : dépendance `ts-rs`, `backend/.cargo/config.toml` (`TS_RS_*`), alias `@contracts/*` du `tsconfig.json`, `COPY contracts` du Dockerfile front, `.dockerignore` si besoin, `contracts/*.ts` restants. Vérification R115 : aucune chaîne `'/api/` dans `frontend/src/app` hors de `api/`.
+- [x] **T10 — Retrait de ts-rs** : dépendance `ts-rs`, `backend/.cargo/config.toml` (`TS_RS_*`), alias `@contracts/*` du `tsconfig.json`, `COPY contracts` du Dockerfile front, `.dockerignore` si besoin, `contracts/*.ts` restants. Vérification R115 : aucune chaîne `'/api/` dans `frontend/src/app` hors de `api/`.
   → vérif : `cargo test`, `just contracts` (rien ne change), lint + build, `just tests`.
   → à regarder : `contracts/` ne contient plus que `openapi.json`, et le résultat de la recherche R115.
 - [ ] **T11 — Tests des recettes restantes** :

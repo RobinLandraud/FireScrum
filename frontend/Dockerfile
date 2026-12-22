@@ -2,7 +2,6 @@ FROM node:24-alpine AS build
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
-COPY contracts /app/contracts
 COPY frontend .
 RUN npx ng build
 
